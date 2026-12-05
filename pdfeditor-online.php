@@ -142,7 +142,15 @@ final class PDFEO_Plugin {
         $version = ltrim($release['tag_name'], 'v');
         if (version_compare($version, PDFEO_VERSION, '>')) {
             $plugin = plugin_basename(PDFEO_FILE);
-            $package = !empty($release['zipball_url']) ? $release['zipball_url'] : '';
+            $package = '';
+            if (!empty($release['assets']) && is_array($release['assets'])) {
+                foreach ($release['assets'] as $asset) {
+                    if (!empty($asset['name']) && 'pdfeditor-online.zip' === $asset['name'] && !empty($asset['browser_download_url'])) {
+                        $package = $asset['browser_download_url'];
+                        break;
+                    }
+                }
+            }
             if ($package) {
                 $transient->response[$plugin] = (object) array(
                     'slug' => 'pdfeditor-online',
@@ -165,7 +173,7 @@ final class PDFEO_Plugin {
             'version' => ltrim($release['tag_name'], 'v'),
             'author' => '<a href="https://uaserver.pp.ua">UAServer</a>',
             'homepage' => 'https://github.com/portallcomua/PDFEditor-online',
-            'download_link' => $release['zipball_url'],
+            'download_link' => !empty($release['assets'][0]['browser_download_url']) ? $release['assets'][0]['browser_download_url'] : $release['zipball_url'],
             'sections' => array('description' => 'Browser-based PDF editor for WordPress.'),
         );
     }
