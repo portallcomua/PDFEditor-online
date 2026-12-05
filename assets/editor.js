@@ -2,12 +2,23 @@
   "use strict";
   var cfg = window.PDFEO_CONFIG || {};
   var strings = cfg.strings || {};
+  if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  }
   function t(key, fallback) { return strings[key] || fallback || key; }
   function init(root) {
     var $ = function (s) { return root.querySelector(s); };
     var state = { pdf: null, source: null, page: 0, zoom: 1, tool: "select", busy: false, pdfjs: null };
     var wrap = $("[data-page-wrap]"), status = $("[data-status]"), thumbs = $("[data-thumbnails]");
     var pageLabel = $("[data-page]"), zoomLabel = $("[data-zoom]");
+    var adBox = $("[data-ad-project]");
+    if (adBox) {
+      var adSlug = adBox.getAttribute("data-ad-project");
+      fetch(window.location.origin + "/wp-json/uapm/v1/ad/" + encodeURIComponent(adSlug), { credentials: "omit" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) { if (data && data.active && data.html) { adBox.innerHTML = data.html; } })
+        .catch(function () {});
+    }
     function say(message) { status.textContent = message; }
     function setBusy(value, message) { state.busy = value; root.classList.toggle("is-busy", value); if (message) say(message); }
     function currentPage() { return state.pdf ? state.pdf.getPage(state.page + 1) : Promise.reject(new Error("No PDF")); }
