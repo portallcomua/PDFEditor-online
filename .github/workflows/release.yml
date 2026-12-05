@@ -2,6 +2,7 @@ name: Package WordPress plugin
 
 on:
   push:
+    branches: [ main ]
     tags:
       - "v*"
   workflow_dispatch:
@@ -21,7 +22,15 @@ jobs:
           cp -R assets package/pdfeditor-online/
           cd package
           zip -r ../pdfeditor-online.zip pdfeditor-online
+      - name: Upload installable ZIP artifact
+        if: github.ref_type == 'branch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: PDFEditor-Online-WordPress
+          path: pdfeditor-online.zip
+          retention-days: 30
       - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           files: pdfeditor-online.zip
