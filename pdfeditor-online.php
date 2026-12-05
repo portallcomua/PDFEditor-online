@@ -43,26 +43,30 @@ final class PDFEO_Plugin {
         wp_enqueue_script('pdfeo-pdfjs');
         wp_enqueue_script('pdfeo-pdflib');
         wp_enqueue_script('pdfeo-editor');
+        $locale = function_exists('determine_locale') ? determine_locale() : get_locale();
+        $is_uk = (0 === strpos(strtolower($locale), 'uk'));
+        $tr = function($en, $uk) use ($is_uk) { return $is_uk ? $uk : $en; };
         $config = array(
             'version' => PDFEO_VERSION,
+            'adApiBase' => untrailingslashit(esc_url_raw(get_option('pdfeo_ad_api_base', home_url()))),
             'strings' => array(
-                'open' => __('Open PDF', 'pdfeditor-online'),
-                'download' => __('Download PDF', 'pdfeditor-online'),
-                'addText' => __('Add text', 'pdfeditor-online'),
-                'addImage' => __('Add image', 'pdfeditor-online'),
-                'whiteout' => __('Cover area', 'pdfeditor-online'),
-                'deletePage' => __('Delete page', 'pdfeditor-online'),
-                'rotate' => __('Rotate', 'pdfeditor-online'),
-                'merge' => __('Merge PDF', 'pdfeditor-online'),
-                'previous' => __('Previous', 'pdfeditor-online'),
-                'next' => __('Next', 'pdfeditor-online'),
-                'zoomIn' => __('Zoom in', 'pdfeditor-online'),
-                'zoomOut' => __('Zoom out', 'pdfeditor-online'),
-                'empty' => __('Open a PDF file to start editing.', 'pdfeditor-online'),
-                'working' => __('Processing…', 'pdfeditor-online'),
-                'error' => __('Could not process this PDF file.', 'pdfeditor-online'),
-                'textPrompt' => __('Enter text to add:', 'pdfeditor-online'),
-                'saved' => __('Your PDF is ready.', 'pdfeditor-online'),
+                'open' => $tr('Open PDF', 'Відкрити PDF'),
+                'download' => $tr('Download PDF', 'Завантажити PDF'),
+                'addText' => $tr('Add text', 'Додати текст'),
+                'addImage' => $tr('Add image', 'Додати зображення'),
+                'whiteout' => $tr('Cover area', 'Закрити ділянку'),
+                'deletePage' => $tr('Delete page', 'Видалити сторінку'),
+                'rotate' => $tr('Rotate', 'Повернути'),
+                'merge' => $tr('Merge PDF', 'Об’єднати PDF'),
+                'previous' => $tr('Previous', 'Назад'),
+                'next' => $tr('Next', 'Далі'),
+                'zoomIn' => $tr('Zoom in', 'Збільшити'),
+                'zoomOut' => $tr('Zoom out', 'Зменшити'),
+                'empty' => $tr('Open a PDF file to start editing.', 'Відкрийте PDF-файл, щоб почати редагування.'),
+                'working' => $tr('Processing…', 'Обробка…'),
+                'error' => $tr('Could not process this PDF file.', 'Не вдалося обробити PDF-файл.'),
+                'textPrompt' => $tr('Enter text to add:', 'Введіть текст:'),
+                'saved' => $tr('Your PDF is ready.', 'Ваш PDF готовий.'),
             ),
         );
         wp_add_inline_script('pdfeo-editor', 'window.PDFEO_CONFIG = ' . wp_json_encode($config) . ';', 'before');
@@ -72,33 +76,33 @@ final class PDFEO_Plugin {
             <header class="pdfeo-header">
                 <div class="pdfeo-brand"><span class="pdfeo-mark">PDF</span><span>Editor</span><small>ONLINE</small></div>
                 <div class="pdfeo-actions">
-                    <label class="pdfeo-button pdfeo-primary"><?php esc_html_e('Open PDF', 'pdfeditor-online'); ?><input type="file" accept="application/pdf,.pdf" data-open hidden></label>
-                    <label class="pdfeo-button"><?php esc_html_e('Merge PDF', 'pdfeditor-online'); ?><input type="file" accept="application/pdf,.pdf" data-merge hidden></label>
-                    <button class="pdfeo-button pdfeo-download" type="button" data-download disabled><?php esc_html_e('Download PDF', 'pdfeditor-online'); ?></button>
+                    <label class="pdfeo-button pdfeo-primary"><?php echo esc_html($tr('Open PDF', 'Відкрити PDF')); ?><input type="file" accept="application/pdf,.pdf" data-open hidden></label>
+                    <label class="pdfeo-button"><?php echo esc_html($tr('Merge PDF', 'Об’єднати PDF')); ?><input type="file" accept="application/pdf,.pdf" data-merge hidden></label>
+                    <button class="pdfeo-button pdfeo-download" type="button" data-download disabled><?php echo esc_html($tr('Download PDF', 'Завантажити PDF')); ?></button>
                 </div>
             </header>
-            <nav class="pdfeo-toolbar" aria-label="<?php esc_attr_e('PDF tools', 'pdfeditor-online'); ?>">
-                <button type="button" class="pdfeo-tool is-active" data-tool="select"><?php esc_html_e('Select', 'pdfeditor-online'); ?></button>
-                <button type="button" class="pdfeo-tool" data-tool="text"><?php esc_html_e('Add text', 'pdfeditor-online'); ?></button>
-                <label class="pdfeo-tool"><?php esc_html_e('Add image', 'pdfeditor-online'); ?><input type="file" accept="image/png,image/jpeg" data-image hidden></label>
-                <button type="button" class="pdfeo-tool" data-tool="whiteout"><?php esc_html_e('Cover area', 'pdfeditor-online'); ?></button>
-                <button type="button" class="pdfeo-tool" data-rotate><?php esc_html_e('Rotate', 'pdfeditor-online'); ?></button>
-                <button type="button" class="pdfeo-tool pdfeo-danger" data-delete><?php esc_html_e('Delete page', 'pdfeditor-online'); ?></button>
-                <span class="pdfeo-status" data-status><?php esc_html_e('Open a PDF file to start editing.', 'pdfeditor-online'); ?></span>
+            <nav class="pdfeo-toolbar" aria-label="<?php echo esc_attr($tr('PDF tools', 'Інструменти PDF')); ?>">
+                <button type="button" class="pdfeo-tool is-active" data-tool="select"><?php echo esc_html($tr('Select', 'Вибір')); ?></button>
+                <button type="button" class="pdfeo-tool" data-tool="text"><?php echo esc_html($tr('Add text', 'Додати текст')); ?></button>
+                <label class="pdfeo-tool"><?php echo esc_html($tr('Add image', 'Додати зображення')); ?><input type="file" accept="image/png,image/jpeg" data-image hidden></label>
+                <button type="button" class="pdfeo-tool" data-tool="whiteout"><?php echo esc_html($tr('Cover area', 'Закрити ділянку')); ?></button>
+                <button type="button" class="pdfeo-tool" data-rotate><?php echo esc_html($tr('Rotate', 'Повернути')); ?></button>
+                <button type="button" class="pdfeo-tool pdfeo-danger" data-delete><?php echo esc_html($tr('Delete page', 'Видалити сторінку')); ?></button>
+                <span class="pdfeo-status" data-status><?php echo esc_html($tr('Open a PDF file to start editing.', 'Відкрийте PDF-файл, щоб почати редагування.')); ?></span>
             </nav>
             <main class="pdfeo-workspace">
-                <aside class="pdfeo-pages"><div class="pdfeo-pages-title"><?php esc_html_e('Pages', 'pdfeditor-online'); ?></div><div data-thumbnails></div></aside>
+                <aside class="pdfeo-pages"><div class="pdfeo-pages-title"><?php echo esc_html($tr('Pages', 'Сторінки')); ?></div><div data-thumbnails></div></aside>
                 <section class="pdfeo-stage">
                     <div class="pdfeo-stagebar">
                         <button type="button" data-prev disabled>‹</button><span data-page>0 / 0</span><button type="button" data-next disabled>›</button>
                         <span class="pdfeo-stage-spacer"></span>
                         <button type="button" data-zoom-out>−</button><span data-zoom>100%</span><button type="button" data-zoom-in>+</button>
                     </div>
-                    <div class="pdfeo-canvas-scroll"><div class="pdfeo-page-wrap" data-page-wrap><div class="pdfeo-empty"><?php esc_html_e('Open a PDF file to start editing.', 'pdfeditor-online'); ?></div></div></div>
+                    <div class="pdfeo-canvas-scroll"><div class="pdfeo-page-wrap" data-page-wrap><div class="pdfeo-empty"><?php echo esc_html($tr('Open a PDF file to start editing.', 'Відкрийте PDF-файл, щоб почати редагування.')); ?></div></div></div>
                 </section>
             </main>
             <?php if ($ad_slug) : ?>
-                <div class="pdfeo-ad" data-ad-project="<?php echo esc_attr($ad_slug); ?>" aria-label="<?php esc_attr_e('Advertisement', 'pdfeditor-online'); ?>"></div>
+                <div class="pdfeo-ad" data-ad-project="<?php echo esc_attr($ad_slug); ?>" aria-label="<?php echo esc_attr($tr('Advertisement', 'Реклама')); ?>"></div>
             <?php endif; ?>
             <footer class="pdfeo-footer">PDF Editor Online · UAServer</footer>
         </div>
@@ -110,6 +114,7 @@ final class PDFEO_Plugin {
     }
     public function register_settings() {
         register_setting('pdfeo_settings', 'pdfeo_ad_project_slug', array('sanitize_callback' => 'sanitize_title'));
+        register_setting('pdfeo_settings', 'pdfeo_ad_api_base', array('sanitize_callback' => 'esc_url_raw'));
     }
     public function settings_page() { ?>
         <div class="wrap"><h1>PDF Editor Online</h1>
@@ -117,7 +122,9 @@ final class PDFEO_Plugin {
                 <?php settings_fields('pdfeo_settings'); ?>
                 <table class="form-table"><tr><th scope="row"><label for="pdfeo_ad_project_slug"><?php esc_html_e('UA Project Manager project slug (optional)', 'pdfeditor-online'); ?></label></th>
                 <td><input class="regular-text" id="pdfeo_ad_project_slug" name="pdfeo_ad_project_slug" value="<?php echo esc_attr(get_option('pdfeo_ad_project_slug', '')); ?>">
-                <p class="description"><?php esc_html_e('If set, the editor requests an active ad from the UA Project Manager REST API.', 'pdfeditor-online'); ?></p></td></tr></table>
+                <p class="description"><?php esc_html_e('If set, the editor requests an active ad from the UA Project Manager REST API.', 'pdfeditor-online'); ?></p></td></tr>
+                <tr><th scope="row"><label for="pdfeo_ad_api_base"><?php esc_html_e('Advertising API base URL', 'pdfeditor-online'); ?></label></th>
+                <td><input class="regular-text" id="pdfeo_ad_api_base" name="pdfeo_ad_api_base" value="<?php echo esc_attr(get_option('pdfeo_ad_api_base', home_url())); ?>"></td></tr></table>
                 <?php submit_button(); ?>
             </form>
         </div><?php
