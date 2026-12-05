@@ -14,7 +14,7 @@
     var adBox = $("[data-ad-project]");
     if (adBox) {
       var adSlug = adBox.getAttribute("data-ad-project");
-      fetch(window.location.origin + "/wp-json/uapm/v1/ad/" + encodeURIComponent(adSlug), { credentials: "omit" })
+      fetch((cfg.adApiBase || window.location.origin) + "/wp-json/uapm/v1/ad/" + encodeURIComponent(adSlug), { credentials: "omit" })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (data) { if (data && data.active && data.html) { adBox.innerHTML = data.html; } })
         .catch(function () {});
@@ -65,7 +65,7 @@
       wrap.appendChild(textLayer);
       var textContent = await page.getTextContent();
       if (window.pdfjsLib.renderTextLayer) {
-        var task = window.pdfjsLib.renderTextLayer({ textContent: textContent, container: textLayer, viewport: viewport, textDivs: [] });
+        var task = window.pdfjsLib.renderTextLayer({ textContentSource: textContent, container: textLayer, viewport: viewport, textDivs: [] });
         if (task && task.promise) { try { await task.promise; } catch (_) {} }
       }
       refreshButtons();
