@@ -1,0 +1,28 @@
+name: Package WordPress plugin
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build installable plugin ZIP
+        run: |
+          mkdir -p package/pdfeditor-online
+          cp pdfeditor-online.php README.md package/pdfeditor-online/
+          cp -R assets package/pdfeditor-online/
+          cd package
+          zip -r ../pdfeditor-online.zip pdfeditor-online
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: pdfeditor-online.zip
+          generate_release_notes: true
